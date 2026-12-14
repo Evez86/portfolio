@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自媒体运营 · Yajin(Eve)Zheng</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f6f1;
+      --ink: #171714;
+      --muted-ink: #514c44;
+      --line: #bdb9b1;
+      --red: #a92f21;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.65 "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      max-inline-size: 1024px;
+      margin: 0 auto;
+      container-type: inline-size;
+    }
+
+    main { padding: clamp(1.25rem, 4.5cqw, 3rem); }
+    :is(h1, h2, p, dl, dd) { margin: 0; }
+
+    .page-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .5rem 1rem;
+      padding-block-end: .875rem;
+      border-block-end: 1px solid var(--line);
+      font-size: .875rem;
+      color: var(--muted-ink);
+    }
+
+    .index { font-family: ui-monospace, Menlo, monospace; }
+
+    .page-meta a {
+      color: inherit;
+      text-decoration-thickness: 1px;
+      text-underline-offset: .25em;
+    }
+
+    a[href]:is(:hover, :focus-visible) { color: var(--red); }
+    a[href]:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+
+    .intro { padding-block: clamp(1.5rem, 4.3cqw, 2.75rem); }
+
+    h1 {
+      font-size: clamp(2rem, 5.2cqw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -.045em;
+    }
+
+    .intro p {
+      max-inline-size: 44em;
+      margin-block-start: .85rem;
+      font-size: clamp(1rem, 1.9cqw, 1.125rem);
+      color: var(--muted-ink);
+    }
+
+    .accounts {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-block: 1px solid var(--line);
+    }
+
+    .accounts::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(50% - .5px);
+      border-inline-start: 1px solid var(--line);
+    }
+
+    .account {
+      display: flex;
+      flex-direction: column;
+      padding-block: clamp(1.25rem, 3cqw, 2rem);
+    }
+
+    .account:first-child { padding-inline-end: clamp(1rem, 3.4cqw, 2.25rem); }
+    .account + .account { padding-inline-start: clamp(1rem, 3.4cqw, 2.25rem); }
+
+    .account h2 {
+      font-size: clamp(1.25rem, 2.5cqw, 1.625rem);
+      line-height: 1.25;
+      font-weight: 750;
+    }
+
+    .account-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: .25rem clamp(.75rem, 1.5cqw, 1rem);
+    }
+
+    .metric {
+      display: grid;
+      gap: .4rem;
+      margin-block: clamp(1.25rem, 2.7cqw, 1.75rem);
+      color: var(--muted-ink);
+      font-size: .875rem;
+    }
+
+    .metric dt { grid-row: 2; }
+    .metric dd { grid-row: 1; }
+
+    .metric strong {
+      display: block;
+      color: var(--red);
+      font-size: clamp(2.75rem, 7.4cqw, 4.75rem);
+      font-weight: 800;
+      line-height: .95;
+      letter-spacing: -.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric small { font-size: inherit; font-variant-numeric: tabular-nums; }
+
+    .facts {
+      display: grid;
+      align-content: start;
+      flex: 1;
+      gap: .85rem;
+      padding-block: 1rem 1.25rem;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .facts dt { font-weight: 700; }
+    .facts dd { margin-block-start: .2rem; color: var(--muted-ink); }
+
+    .account-link {
+      color: var(--muted-ink);
+      font-size: .875rem;
+      white-space: nowrap;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: .25em;
+    }
+
+    @container (max-width: 640px) {
+      .accounts { grid-template-columns: minmax(0, 1fr); }
+      .account:first-child, .account + .account { padding-inline: 0; }
+      .accounts::before { content: none; }
+      .account + .account { border-block-start: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="page-meta">
+        <span class="index" lang="en">02 // SOCIAL &amp; EDITORIAL</span>
+        <a href="works.html">返回上页</a>
+      </div>
+      <div class="intro">
+        <h1 id="social-title">自媒体运营</h1>
+        <p>独立孵化并运营两个垂直领域小红书账号，坚持纯自然流量打法，完成从 0 到 1 的内容起号、审美视觉构建与商业化变现闭环。</p>
+      </div>
+    </header>
+
+    <section class="accounts" aria-labelledby="social-title">
+      <article class="account" aria-labelledby="food-title">
+        <header class="account-heading">
+          <h2 id="food-title">主账号 · 美食探店</h2>
+          <a class="account-link" href="https://xhslink.cn/o/94rgfJcPiSN" target="_blank" rel="noopener noreferrer" aria-label="查看小红书主账号">查看账号</a>
+        </header>
+        <dl class="metric">
+          <dt>累计浏览 <small>（截至 <time datetime="2026-12">2026.12</time>）</small></dt>
+          <dd><strong>23w+</strong></dd>
+        </dl>
+        <dl class="facts">
+          <div><dt>运营周期</dt><dd><time datetime="2026-03">2026.03</time> 至今</dd></div>
+          <div><dt>商业进展</dt><dd>已开通商业化合作，稳定承接品牌探店与推广广告</dd></div>
+          <div><dt>运营亮点</dt><dd>聚焦高颜值餐饮与城市生活场景，通过强氛围感视觉封面与真实探店测评建立账号辨识度，实现流量与商业接广的双向转化。</dd></div>
+        </dl>
+      </article>
+
+      <article class="account" aria-labelledby="fashion-title">
+        <header class="account-heading">
+          <h2 id="fashion-title">副账号 · 时尚穿搭</h2>
+          <a class="account-link" href="https://xhslink.cn/o/5D3U02GBJcR" target="_blank" rel="noopener noreferrer" aria-label="查看小红书副账号">查看账号</a>
+        </header>
+        <dl class="metric">
+          <dt>累计浏览 <small>（截至 <time datetime="2026-12">2026.12</time>）</small></dt>
+          <dd><strong>7w+</strong></dd>
+        </dl>
+        <dl class="facts">
+          <div><dt>运营周期</dt><dd><time datetime="2026-08">2026.08</time> 至今</dd></div>
+          <div><dt>商业进展</dt><dd>跑通商品橱窗选品与好物挂链变现</dd></div>
+          <div><dt>运营亮点</dt><dd>围绕日常质感穿搭与单品搭配灵感输出图文/视觉笔记，以精准受众种草提升点击转化，验证多垂类内容复制能力。</dd></div>
+        </dl>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

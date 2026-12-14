@@ -1,0 +1,117 @@
+:root {
+  color-scheme: light;
+  --paper: #f7f6f1;
+  --ink: #171714;
+  --muted: #514c44;
+  --line: #bdb9b1;
+  --red: #a92f21;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.65 "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+body { max-inline-size: 1152px; margin: 0 auto; padding: 38px clamp(20px, 4.1vw, 48px) 56px; }
+:where(h1, h2, h3, p, dl, dd, figure, ol) { margin: 0; }
+
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem 1rem;
+  padding-block-end: .8rem;
+  border-block-end: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.index { font-family: ui-monospace, Menlo, monospace; }
+.action { text-decoration: underline; text-underline-offset: .25em; }
+
+.intro { padding-block: clamp(24px, 3.2vw, 43px) clamp(24px, 3.5vw, 46px); }
+h1 { font-size: clamp(2.25rem, 5.4vw, 4.25rem); line-height: 1.08; letter-spacing: -.06em; font-weight: 820; }
+.intro p { margin-block-start: .8rem; max-inline-size: 51em; color: var(--muted); }
+
+.intro { padding-block-end: clamp(20px, 3vw, 36px); }
+
+.case {
+  --column-gap: clamp(1.25rem, 2.8vw, 2.5rem);
+  --poster-gap: clamp(.65rem, 1.2vw, 1rem);
+  --video-ratio: calc(720 / 1211);
+  --posters-ratio: calc((270 + 274) / 406);
+  --video-share: calc(var(--video-ratio) / (var(--video-ratio) + var(--posters-ratio)));
+  display: grid;
+  grid-template-columns: minmax(0, calc((100% - var(--column-gap) - var(--poster-gap)) * var(--video-share))) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
+  gap: .875rem var(--column-gap);
+  padding-block-start: clamp(20px, 2.8vw, 32px);
+  border-block-start: 1px solid var(--line);
+}
+
+.work, .poster-gallery {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+h2 { font-size: clamp(1.65rem, 2.65vw, 2.4rem); line-height: 1.14; letter-spacing: -.035em; }
+.case h2 { margin-block-start: 1.65rem; }
+
+.video-cover { position: relative; inline-size: 100%; background: #242320; }
+.case img { display: block; inline-size: 100%; block-size: auto; }
+.poster-artworks { display: grid; grid-template-columns: minmax(0, 270fr) minmax(0, 274fr); gap: var(--poster-gap); }
+
+@media (max-width: 730px) {
+  .video-cover { max-inline-size: 20rem; }
+  .case { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 2rem; }
+  .work, .poster-gallery { grid-row: auto; grid-template-rows: auto auto; row-gap: .875rem; }
+}
+a { color: inherit; }
+a:is(:hover, :focus-visible) { color: var(--red); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+
+.video-cover video { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 720 / 1211; }
+
+.greeting-cards {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: clamp(2rem, 4.5vw, 3.5rem);
+  padding-block-start: clamp(1.5rem, 3.5vw, 2.65rem);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.4rem, 3.5vw, 2.4rem) clamp(1rem, 2.8vw, 2.5rem);
+  margin: clamp(1rem, 2.5vw, 1.65rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.greeting-card summary { display: grid; gap: .65rem; font-weight: 650; cursor: pointer; }
+.greeting-card summary::-webkit-details-marker { display: none; }
+
+.greeting-card img, .card-player {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--line);
+}
+
+.greeting-card img { object-fit: cover; }
+.greeting-card summary:is(:hover, :focus-visible) { color: var(--red); }
+.greeting-card summary:is(:hover, :focus-visible) img { border-color: var(--red); }
+
+.greeting-label { display: flex; align-items: baseline; justify-content: space-between; gap: .65rem; }
+.collapse { display: none; color: var(--red); font-size: .875rem; font-weight: 400; white-space: nowrap; }
+.greeting-card[open] .collapse { display: inline; }
+.greeting-card[open] img { display: none; }
+
+.card-player { margin-block-start: .65rem; overflow: hidden; background: #fff; }
+.card-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+@media (max-width: 490px) {
+  .card-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>经历与作品 · Yajin(Eve)Zheng</title>
+<style>
+  html { color-scheme: light; background: #f7f6f1; }
+  body { margin: 0; }
+
+  #eve-work {
+    --paper: #f7f6f1;
+    --ink: #171714;
+    --line: #bdb9b1;
+    --red: #a92f21;
+    box-sizing: border-box;
+    max-inline-size: 1024px;
+    margin-inline: auto;
+    container-type: inline-size;
+    color-scheme: light;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 26px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #eve-work * { box-sizing: border-box; }
+
+  #eve-work .sheet {
+    padding: clamp(20px, 4.5cqw, 48px);
+    padding-block-end: clamp(32px, 8cqw, 82px);
+  }
+
+  #eve-work .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-block-end: 14px;
+    border-block-end: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  #eve-work .masthead a { color: inherit; text-decoration: none; }
+  #eve-work .masthead a:is(:hover, :focus-visible) { color: var(--red); }
+  #eve-work .masthead a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+  #eve-work .mark { font-weight: 750; letter-spacing: -.04em; }
+  #eve-work .mark em { color: var(--red); font-family: Georgia, serif; font-weight: 400; }
+
+  #eve-work .work-index {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.05cqw, 14px);
+    min-block-size: clamp(304px, 35cqw, 370px);
+    margin-block-start: clamp(28px, 7cqw, 72px);
+  }
+
+  #eve-work .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(6px, 1cqw, 11px);
+    min-inline-size: 0;
+    border: 1px solid var(--line);
+    padding: clamp(14px, 2.1cqw, 24px);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #eve-work .featured {
+    grid-row: span 3;
+    gap: clamp(10px, 1.75cqw, 20px);
+    padding-inline: clamp(16px, 2.5cqw, 28px);
+  }
+
+  #eve-work .panel:is(:hover, :focus-visible) .name { color: var(--red); }
+
+  #eve-work .number { font: 400 clamp(12px, 1.45cqw, 15px)/1.2 ui-monospace, Menlo, monospace; }
+
+  #eve-work .name {
+    position: relative;
+    margin: 0;
+    font: 900 clamp(20px, 3.6cqw, 37px)/1.03 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -.046em;
+  }
+
+  #eve-work .panel:not(.featured) .name { white-space: nowrap; }
+  #eve-work .featured .name { font-size: clamp(48px, 9.1cqw, 94px); line-height: .91; }
+  #eve-work .wave-overlay {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  #eve-work .wave-active > .wave-original { opacity: 0; }
+  #eve-work .wave-active > .wave-overlay { opacity: 1; }
+  #eve-work .wave-word { white-space: nowrap; }
+  #eve-work :is(.wave-letter, .wave-glyph) { display: inline-block; vertical-align: baseline; }
+
+  @container (max-width: 700px) {
+    #eve-work .work-index { grid-template-columns: 1fr; grid-template-rows: auto repeat(3, 1fr); }
+    #eve-work .featured { grid-row: auto; min-block-size: 168px; }
+  }
+</style>
+</head>
+<body>
+<main id="eve-work" aria-label="经历与作品">
+  <div class="sheet">
+    <header class="masthead"><a class="mark" href="index.html" aria-label="Yajin(Eve)Zheng · 返回首页">Yajin<em>(Eve)</em>Zheng</a><a href="index.html" aria-label="返回首页">返回上页</a></header>
+    <div class="work-index" lang="en">
+      <a class="panel featured" href="growth.html" aria-label="GROWTH &amp; OPS · 实习经历"><span class="number">01 //</span><h2 class="name">GROWTH<br>&amp; OPS</h2></a>
+      <a class="panel" href="social.html" aria-label="SOCIAL &amp; EDITORIAL · 自媒体运营"><span class="number">02 //</span><h2 class="name">SOCIAL &amp; EDITORIAL</h2></a>
+      <a class="panel" href="hackathon-zhihu.html" aria-label="HACKATHON BUILDS · 黑客松作品"><span class="number">03 //</span><h2 class="name">HACKATHON BUILDS</h2></a>
+      <a class="panel" href="aigc.html" aria-label="AIGC GALLERY · AIGC 创作"><span class="number">04 //</span><h2 class="name">AIGC GALLERY</h2></a>
+    </div>
+  </div>
+</main>
+<script src="text-wave.js"></script>
+<script>
+  const titles = document.querySelectorAll('#eve-work .name');
+  initTextWave(Array.from(titles, (element, index) => ({
+    element,
+    radius: index === 0 ? 110 : 54,
+    maxLift: index === 0 ? 16 : 9,
+    maxTilt: 3.5,
+    keepWord: () => true,
+  })));
+</script>
+</body>
+</html>

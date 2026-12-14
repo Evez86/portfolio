@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人档案 · Yajin(Eve)Zheng</title>
+<style>
+  html { color-scheme: light; background: #f7f6f1; }
+  body {
+    --preview-text-font: -apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI",
+      Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+    max-inline-size: 1024px;
+    margin: 0 auto;
+    container-type: inline-size;
+    line-height: 26px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #eve-profile {
+    --paper: #f7f6f1;
+    --ink: #171714;
+    --soft-ink: #514c44;
+    --line: #bdb9b1;
+    --red: #a92f21;
+    box-sizing: border-box;
+    padding: clamp(20px, 4.5cqw, 48px);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  #eve-profile * { box-sizing: border-box; }
+  #eve-profile :is(h1, p) {
+    margin: 0;
+    color: inherit;
+    font-family: var(--preview-text-font);
+  }
+  #eve-profile .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    font-size: 14px;
+  }
+  #eve-profile .mark { font-weight: 750; letter-spacing: -.04em; }
+  #eve-profile .masthead a { color: inherit; text-decoration: none; }
+  #eve-profile .masthead a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  #eve-profile .masthead .profile-link:is(:hover, :focus-visible) { color: var(--red); }
+  #eve-profile .masthead .profile-link:hover { text-decoration: none; }
+  #eve-profile :is(.mark, .greeting) em {
+    color: var(--red);
+    font-family: Georgia, serif;
+    font-weight: 400;
+  }
+  #eve-profile .spread {
+    --portrait-width: clamp(180px, 28.5cqw, 292px);
+    display: grid;
+    grid-template-columns: var(--portrait-width) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(28px, 4.5cqw, 46px);
+    padding-top: clamp(28px, 5cqw, 54px);
+  }
+  #eve-profile .portrait-frame {
+    position: relative;
+    min-height: calc(var(--portrait-width) * 4 / 3);
+    margin: 0;
+  }
+  #eve-profile .portrait {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  #eve-profile .copy {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(21px, 3cqw, 30px);
+    min-width: 0;
+  }
+  #eve-profile .greeting {
+    font-size: clamp(30px, 5.3cqw, 62px);
+    line-height: 1.14;
+    letter-spacing: -.055em;
+    font-weight: 800;
+  }
+  #eve-profile .motto {
+    margin-top: 15px;
+    font-family: Georgia, serif;
+    font-size: clamp(19px, 2.65cqw, 29px);
+    font-style: italic;
+    line-height: 1.45;
+  }
+  #eve-profile .education {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: clamp(16px, 2cqw, 21px);
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+  #eve-profile .education-entry {
+    display: grid;
+    flex: 1 0 auto;
+    align-content: center;
+    gap: clamp(8px, 1.05cqw, 11px);
+  }
+  #eve-profile .summer-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: clamp(11px, 1.33cqw, 14px);
+    line-height: 1.5;
+    color: var(--soft-ink);
+  }
+  #eve-profile .summer-school { color: var(--ink); font-weight: 650; }
+  #eve-profile .summer-project { white-space: nowrap; }
+  #eve-profile .summer-project::before { content: "·"; padding-inline-end: 10px; }
+  #eve-profile .summer-entry time { margin-inline-start: auto; white-space: nowrap; }
+  #eve-profile .entry-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 14px;
+    row-gap: 2px;
+  }
+  #eve-profile .school {
+    font-size: clamp(29px, 4.3cqw, 44px);
+    line-height: 1.18;
+    letter-spacing: -.025em;
+    font-weight: 750;
+  }
+  #eve-profile .major {
+    font-size: clamp(18px, 2.45cqw, 25px);
+    line-height: 1.35;
+  }
+  #eve-profile :is(.year, .courses) {
+    color: var(--soft-ink);
+    font-size: clamp(14px, 1.7cqw, 17px);
+    line-height: 1.5;
+  }
+  #eve-profile .year {
+    margin-inline-start: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #eve-profile :is(.greeting, .motto) { position: relative; }
+  #eve-profile .wave-overlay {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  #eve-profile .wave-active > .wave-original { opacity: 0; }
+  #eve-profile .wave-active > .wave-overlay { opacity: 1; }
+  #eve-profile .wave-word { white-space: nowrap; }
+  #eve-profile :is(.wave-letter, .wave-glyph) { display: inline-block; vertical-align: baseline; }
+
+  @media (721px <= width <= 800px) {
+    #eve-profile .spread { --portrait-width: 25cqw; column-gap: 28px; }
+    #eve-profile .summer-entry { column-gap: 6px; }
+    #eve-profile .summer-project::before { padding-inline-end: 6px; }
+  }
+  @media (max-width: 720px) {
+    #eve-profile .spread { grid-template-columns: minmax(0, 1fr); }
+    #eve-profile .portrait-frame {
+      min-height: 0;
+      width: min(100%, 300px);
+      justify-self: center;
+    }
+    #eve-profile .portrait { position: static; width: 100%; height: auto; }
+    #eve-profile .summer-project::before { content: none; }
+    #eve-profile .summer-entry time { margin-inline-start: 0; }
+  }
+</style>
+</head>
+<body>
+<main id="eve-profile">
+  <header class="masthead"><a class="mark" href="index.html" aria-label="Yajin(Eve)Zheng · 返回首页">Yajin<em>(Eve)</em>Zheng</a><a class="profile-link" href="index.html" aria-label="返回首页">返回上页</a></header>
+  <div class="spread">
+    <figure class="portrait-frame"><img class="portrait" src="assets/portrait.jpg" width="465" height="620" alt="Eve 在石墙前举起相机"></figure>
+    <div class="copy">
+      <div>
+        <h1 class="greeting" id="greeting">你好，我是 <em>Eve</em>。</h1>
+        <p class="motto" id="motto" lang="en">I like seeing what an idea does in the wild.</p>
+      </div>
+      <section class="education" aria-label="学习背景">
+        <div class="education-entry">
+          <div class="entry-heading">
+            <p class="school">中国农业大学</p>
+            <span class="year"><time datetime="2025">2025 年</time>至今</span>
+          </div>
+          <p class="major">大数据管理与应用 · 本科在读</p>
+          <p class="courses">主修课程：数据库与 SQL、统计学、Python、运筹学</p>
+        </div>
+        <div class="summer-entry">
+          <span class="summer-school" lang="en">Frankfurt School of Finance &amp; Management</span>
+          <span class="summer-project">ICEP 国际商务项目</span>
+          <time datetime="2026">2026 年暑期学校</time>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="text-wave.js"></script>
+<script>
+  const greeting = document.getElementById('greeting');
+  const motto = document.getElementById('motto');
+
+  initTextWave([
+    { element: greeting, radius: 88, maxLift: 13, maxTilt: 3, keepWord: parent => parent.tagName === 'EM' },
+    { element: motto, radius: 48, maxLift: 5, maxTilt: 2, follow: greeting, keepWord: () => true },
+  ]);
+</script>
+</body>
+</html>

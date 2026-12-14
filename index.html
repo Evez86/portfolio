@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yajin(Eve)Zheng</title>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #171714;
+      background: #f7f6f1;
+      font-family: "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      grid-template: 1fr auto / minmax(0, 1fr);
+      min-height: 100svh;
+      margin: 0;
+      padding: 0 clamp(16px, 3.5vw, 64px);
+    }
+
+    main {
+      display: grid;
+      align-content: center;
+      min-height: 68svh;
+      padding-block: 48px 12px;
+      text-align: center;
+    }
+
+    .wordmark {
+      position: relative;
+      display: inline-flex;
+      justify-self: center;
+      align-items: baseline;
+      width: max-content;
+      margin: 0;
+      font: 900 13vw/1 "Arial Black", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: -.058em;
+      white-space: nowrap;
+    }
+
+    .letter { display: inline-block; }
+
+    .glyph {
+      display: inline-block;
+      pointer-events: none;
+    }
+
+    .nickname {
+      color: #ad3021;
+      font: italic 400 1.02em/1 Georgia, "Times New Roman", serif;
+      letter-spacing: -.095em;
+    }
+
+    .nickname-start { margin-inline-start: .025em; }
+    .nickname-end { margin-inline-end: .05em; }
+
+    .motto {
+      position: relative;
+      justify-self: center;
+      margin: 12px 0 0;
+      color: #292823;
+      font-size: clamp(16px, 2.4vw, 33px);
+      line-height: 1.4;
+      letter-spacing: -.018em;
+      white-space: nowrap;
+    }
+
+    footer {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid #a3a19a;
+      padding: clamp(18px, 3vw, 36px) 0;
+      font-size: clamp(14px, 1.8vw, 26px);
+    }
+
+    footer > :first-child { justify-self: start; }
+    footer > :nth-child(2) { justify-self: center; }
+    footer > :last-child { justify-self: end; }
+    footer a { color: inherit; text-decoration: none; }
+
+    .footer-label {
+      display: inline-block;
+      pointer-events: none;
+    }
+
+    footer > :first-child .footer-label { transform-origin: left center; }
+    footer > :last-child .footer-label { transform-origin: right center; }
+
+    @media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+      .footer-label { transition: transform 200ms cubic-bezier(.2, .75, .25, 1); }
+      footer > :is(:hover, :focus-visible) .footer-label { transform: scale(1.16); }
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main id="hero">
+    <h1 class="wordmark" id="wordmark" aria-label="Yajin(Eve)Zheng">Yajin<i class="nickname">(Eve)</i>Zheng</h1>
+    <p class="motto" id="motto" lang="en">Make it real enough to try.</p>
+  </main>
+  <footer>
+    <a href="about.html"><span class="footer-label">个人档案</span></a>
+    <a href="contact.html"><span class="footer-label">联络</span></a>
+    <a href="works.html"><span class="footer-label">经历与作品</span></a>
+  </footer>
+  <script>
+    const hero = document.getElementById('hero');
+    const wordmark = document.getElementById('wordmark');
+    const motto = document.getElementById('motto');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function splitLetters(element) {
+      const text = element.textContent;
+      const letters = Array.from(text, (character, index) => {
+        const cell = document.createElement('span');
+        const glyph = document.createElement('span');
+        cell.className = 'letter';
+        if (element === wordmark && index >= 5 && index <= 9) cell.classList.add('nickname');
+        if (character === '(') cell.classList.add('nickname-start');
+        if (character === ')') cell.classList.add('nickname-end');
+        cell.setAttribute('aria-hidden', 'true');
+        glyph.className = 'glyph';
+        glyph.textContent = character === ' ' ? '\u00a0' : character;
+        cell.append(glyph);
+        return { cell, glyph, offset: 0, angle: 0 };
+      });
+      element.replaceChildren(...letters.map(({ cell }) => cell));
+      if (element === motto) {
+        const readableText = document.createElement('span');
+        readableText.className = 'visually-hidden';
+        readableText.textContent = text;
+        element.prepend(readableText);
+      }
+      return letters;
+    }
+
+    const waves = [
+      { element: wordmark, letters: splitLetters(wordmark), maxLift: 23, minRadius: 34, maxTilt: 4 },
+      { element: motto, letters: splitLetters(motto), maxLift: 5, minRadius: 42, maxTilt: 2 },
+    ];
+
+    function fitWordmark() {
+      wordmark.style.fontSize = '100px';
+      const measuredWidth = wordmark.getBoundingClientRect().width;
+      const size = Math.min(260, 100 * (hero.clientWidth - 6) / measuredWidth);
+      wordmark.style.fontSize = `${size}px`;
+    }
+
+    const pointer = { source: null, x: 0, y: 0 };
+    let frame = 0;
+    let lastTime = null;
+
+    function animate(time) {
+      const elapsed = lastTime === null ? 16 : Math.min(time - lastTime, 40);
+      lastTime = time;
+      const easing = 1 - Math.exp(-elapsed / 65);
+      const sourceBounds = pointer.source?.getBoundingClientRect();
+      const cursorPosition = sourceBounds ? (pointer.x - sourceBounds.left) / sourceBounds.width : 0;
+      const cursorHeight = sourceBounds ? (pointer.y - sourceBounds.top) / sourceBounds.height - .5 : 0;
+      let settling = false;
+
+      for (const { element, letters, maxLift, minRadius, maxTilt } of waves) {
+        const bounds = element.getBoundingClientRect();
+        const active = pointer.source === element || (pointer.source === wordmark && element === motto);
+        const radius = Math.max(minRadius, bounds.height * .86);
+        const amplitude = Math.min(maxLift, bounds.height * .14);
+        const strength = pointer.source === element ? 1 : .65;
+        const target = bounds.width * cursorPosition;
+
+        // Measure the fixed letter cells before translating their visible glyphs.
+        const centers = letters.map(({ cell }) => cell.offsetLeft + cell.offsetWidth / 2);
+        letters.forEach((letter, index) => {
+          const distance = centers[index] - target;
+          const influence = active ? strength * Math.max(0, 1 - Math.abs(distance) / radius) ** 2 : 0;
+          const phase = time / 170 - Math.abs(distance) / radius * 3;
+          const lift = amplitude * influence * (Math.sin(phase) * .55 - .52 + cursorHeight * .36);
+          const tilt = influence * Math.sin(phase) * maxTilt;
+
+          letter.offset += (lift - letter.offset) * easing;
+          letter.angle += (tilt - letter.angle) * easing;
+          const moving = Math.abs(letter.offset) > .04 || Math.abs(letter.angle) > .04;
+          letter.glyph.style.transform = moving
+            ? `translateY(${letter.offset.toFixed(2)}px) rotate(${letter.angle.toFixed(2)}deg)`
+            : '';
+          settling ||= moving;
+        });
+      }
+
+      frame = pointer.source || settling ? requestAnimationFrame(animate) : 0;
+      if (!frame) lastTime = null;
+    }
+
+    function trackPointer(event) {
+      if (event.pointerType === 'touch' || reducedMotion.matches) return;
+      pointer.source = event.currentTarget;
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(animate);
+    }
+
+    function releasePointer() {
+      pointer.source = null;
+    }
+
+    for (const { element } of waves) {
+      element.addEventListener('pointerenter', trackPointer);
+      element.addEventListener('pointermove', trackPointer);
+      element.addEventListener('pointerleave', releasePointer);
+      element.addEventListener('pointercancel', releasePointer);
+    }
+    window.addEventListener('blur', releasePointer);
+    window.addEventListener('resize', fitWordmark);
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      releasePointer();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastTime = null;
+      for (const { letters } of waves) {
+        for (const letter of letters) {
+          letter.offset = 0;
+          letter.angle = 0;
+          letter.glyph.style.transform = '';
+        }
+      }
+    });
+    fitWordmark();
+  </script>
+</body>
+</html>

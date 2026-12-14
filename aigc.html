@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIGC 创作 · Yajin(Eve)Zheng</title>
+  <link rel="stylesheet" href="aigc.css">
+</head>
+<body>
+<main>
+  <header class="page-meta"><span class="index" lang="en">04 // AIGC GALLERY</span><a class="action" href="works.html">返回上页</a></header>
+  <section class="intro" aria-labelledby="gallery-title">
+    <h1 id="gallery-title">AIGC 创作</h1>
+  </section>
+
+  <div class="case">
+    <section class="work" aria-labelledby="work-title">
+      <h2 id="work-title">视频作品</h2>
+      <figure>
+        <div class="video-cover">
+          <video id="tokyo-platform" width="720" height="1211" src="assets/aigc/tokyo-platform.mp4" poster="assets/aigc/tokyo-poster.jpg" preload="metadata" autoplay muted loop playsinline controls aria-label="东京站台"></video>
+        </div>
+      </figure>
+    </section>
+
+    <section class="poster-gallery" aria-labelledby="poster-title">
+      <h2 id="poster-title">海报作品</h2>
+      <div class="poster-artworks">
+        <img src="assets/aigc/tara-poster-black.png" width="270" height="406" alt="我在 TARA 找到了系列海报，黑底粉字与漫画分格">
+        <img src="assets/aigc/tara-poster-pink.png" width="274" height="406" alt="我在 TARA 找到了系列海报，粉色底上的白色角色">
+      </div>
+    </section>
+  </div>
+  <section class="greeting-cards" aria-labelledby="greeting-title">
+    <h2 id="greeting-title">电子贺卡</h2>
+    <ul class="card-grid">
+      <li>
+        <details class="greeting-card">
+          <summary>
+            <img src="assets/aigc/card-nutcracker.webp" width="1200" height="800" alt="">
+            <span class="greeting-label"><span lang="en">The Nutcracker Christmas Theater</span><span class="collapse">收起</span></span>
+          </summary>
+          <div class="card-player" data-src="assets/aigc/cards/nutcracker-christmas-theater.html" data-title="The Nutcracker Christmas Theater"></div>
+        </details>
+      </li>
+      <li>
+        <details class="greeting-card">
+          <summary>
+            <img src="assets/aigc/card-budapest.webp" width="1200" height="800" alt="">
+            <span class="greeting-label"><span lang="en">Grand Budapest Snow Globe</span><span class="collapse">收起</span></span>
+          </summary>
+          <div class="card-player" data-src="assets/aigc/cards/Christmas-Snow-Globe-Budapest.html" data-title="Grand Budapest Snow Globe"></div>
+        </details>
+      </li>
+      <li>
+        <details class="greeting-card">
+          <summary>
+            <img src="assets/aigc/card-light-up.jpg" width="1200" height="800" alt="">
+            <span class="greeting-label"><span lang="en">Light Up Christmas</span><span class="collapse">收起</span></span>
+          </summary>
+          <div class="card-player" data-src="assets/aigc/cards/Light-Up-Christmas.html" data-title="Light Up Christmas"></div>
+        </details>
+      </li>
+      <li>
+        <details class="greeting-card">
+          <summary>
+            <img src="assets/aigc/card-snow-globe.jpg" width="1200" height="800" alt="">
+            <span class="greeting-label"><span lang="en">Christmas Snow Globe</span><span class="collapse">收起</span></span>
+          </summary>
+          <div class="card-player" data-src="assets/aigc/cards/Christmas-Snow-Globe.html" data-title="Christmas Snow Globe"></div>
+        </details>
+      </li>
+    </ul>
+  </section>
+</main>
+<script>
+  for (const card of document.querySelectorAll('.greeting-card')) {
+    const player = card.querySelector('.card-player');
+
+    card.addEventListener('toggle', () => {
+      if (!card.open) {
+        player.replaceChildren();
+        return;
+      }
+
+      if (player.firstElementChild) return;
+      const frame = document.createElement('iframe');
+      frame.title = player.dataset.title;
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.src = player.dataset.src;
+      player.append(frame);
+    });
+  }
+</script>
+</body>
+</html>

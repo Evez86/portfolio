@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Gather a sky full of stars into a Christmas tree, then tap again for a holiday greeting.">
+  <title>Light Up Christmas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #000;
+      color: #fff5dc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; }
+
+    .card {
+      isolation: isolate;
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .surface {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .surface:focus-visible { outline: 2px solid #fff3d4; outline-offset: -6px; }
+    .surface[aria-disabled="true"] { cursor: progress; }
+
+    .fallback {
+      display: none;
+      color: #f8dfa1;
+      font: italic 700 clamp(2rem, 9vw, 4rem)/1.05 Georgia, serif;
+      white-space: pre-line;
+    }
+
+    .card[data-fallback] .fallback { display: block; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <button class="surface" id="advance" type="button" aria-label="Light up the Christmas tree">
+      <span class="fallback" id="fallback" aria-hidden="true">✧</span>
+    </button>
+    <p class="sr-only" id="message" aria-live="polite"></p>
+  </main>
+  <script>
+    (() => {
+      const card = document.getElementById('card');
+      const canvas = document.getElementById('scene');
+      const button = document.getElementById('advance');
+      const message = document.getElementById('message');
+      const fallback = document.getElementById('fallback');
+      const context = canvas.getContext('2d');
+      const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+      const scenes = [
+        { message: 'Stars are scattered across the sky.', label: 'Light up the Christmas tree', fallback: '✧' },
+        { message: 'The Christmas tree is glowing.', label: 'Reveal the Christmas greeting', fallback: '🎄' },
+        { message: 'Merry Christmas!', label: 'Replay the card', fallback: 'Merry\nChristmas' },
+      ];
+
+      let current = 0;
+      let animation = null;
+      let frame = 0;
+      let size;
+      let shapes;
+      let backdrop;
+      let settled;
+      let cachedScene;
+      const TAU = Math.PI * 2;
+      const colors = [
+        '#5ff9ad', '#1aaa66', '#baffdd', '#ffbe53', '#ffedb2',
+        '#ffb4b5', '#ff6968', '#fff9e3', '#c4914f',
+      ];
+      const treeColors = [0, 0, 0, 1, 1, 2, 2, 3];
+      const alphaSteps = 10;
+      const dotBatches = Array.from({ length: colors.length * alphaSteps }, () => []);
+      const sparks = context ? colors.map(makeSpark) : [];
+
+      function randomSource(seed) {
+        return () => {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+      }
+
+      function makeSpark(color) {
+        const sprite = document.createElement('canvas');
+        sprite.width = sprite.height = 32;
+        const brush = sprite.getContext('2d');
+        const halo = brush.createRadialGradient(16, 16, 0, 16, 16, 16);
+        halo.addColorStop(0, '#fffaf0');
+        halo.addColorStop(.16, color);
+        halo.addColorStop(.33, color + '78');
+        halo.addColorStop(1, color + '00');
+        brush.fillStyle = halo;
+        brush.fillRect(0, 0, 32, 32);
+        return sprite;
+      }
+
+      function starPath(brush, x, y, radius, inner, tips = 4) {
+        brush.beginPath();
+        for (let point = 0; point < tips * 2; point++) {
+          const angle = point * Math.PI / tips - Math.PI / 2;
+          const distance = point % 2 === 0 ? radius : radius * inner;
+          const px = x + Math.cos(angle) * distance;
+          const py = y + Math.sin(angle) * distance;
+          if (point === 0) brush.moveTo(px, py);
+          else brush.lineTo(px, py);
+        }
+        brush.closePath();
+      }
+
+      function makeTree() {
+        const random = randomSource(251226);
+        const points = [];
+        const height = Math.min(size.height * .83, size.width * 1.1, 490);
+        const width = height * .47;
+        const top = size.centerY - height * .45;
+        const detail = Math.min(1, Math.max(.68, size.width / 570));
+        const needleCount = Math.round(7900 * detail);
+        const ribbonCount = Math.round(2200 * detail);
+        const ornamentCount = Math.round(210 * detail);
+        const trunkCount = Math.round(310 * detail);
+        const starCount = Math.round(380 * detail);
+        const starRadius = Math.max(11, height * .048);
+        size.tree = { height, starY: top - starRadius * .65, starRadius };
+
+        function branches(ratio, angle, depth) {
+          const tier = (ratio * 7) % 1;
+          const radius = width * (.018 + ratio * .982) * (.73 + tier * .27);
+          return {
+            x: size.centerX + Math.cos(angle) * radius * depth,
+            y: top + ratio * height + Math.sin(angle) * radius * .14 * depth,
+          };
+        }
+
+        for (let index = 0; index < needleCount; index++) {
+          const ratio = Math.pow(random(), .65) * .9;
+          const angle = random() * TAU;
+          const depth = .12 + .88 * Math.sqrt(random());
+          const position = branches(ratio, angle, depth);
+          const color = treeColors[Math.floor(random() * treeColors.length)];
+          const front = Math.sin(angle) > 0;
+          points.push({
+            ...position, color, radius: .52 + random() * 1.06,
+            glow: 0, alpha: (front ? .58 : .36) + random() * .41,
+          });
+        }
+
+        for (let index = 0; index < ribbonCount; index++) {
+          const ratio = .08 + index / ribbonCount * .83;
+          const angle = ratio * TAU * 5.8 + (index % 3 === 0 ? .17 : 0);
+          const position = branches(ratio, angle, 1.07);
+          const front = Math.sin(angle) > 0;
+          const scatter = 3 + ratio * 8;
+          points.push({
+            x: position.x + (random() - .5) * scatter, y: position.y + (random() - .5) * scatter * .74,
+            color: front ? 4 : 3, radius: .58 + random() * 1.24,
+            glow: front && index % 29 === 0 ? 1 : 0, alpha: front ? .93 : .55,
+          });
+        }
+
+        for (let index = 0; index < ornamentCount; index++) {
+          const ratio = .16 + random() * .73;
+          const position = branches(ratio, random() * TAU, .5 + random() * .51);
+          const color = index % 3 === 0 ? 4 : index % 2 === 0 ? 5 : index % 5 === 0 ? 6 : 7;
+          points.push({ ...position, color, radius: 1.15 + random() * 1.65, glow: 1, alpha: .95 });
+        }
+
+        for (let index = 0; index < trunkCount; index++) {
+          const x = size.centerX + (random() - .5) * width * .145;
+          const y = top + height * (.88 + random() * .12);
+          points.push({ x, y, color: index % 4 === 0 ? 3 : 8, radius: .55 + random(), glow: 0, alpha: .78 });
+        }
+
+        for (let index = 0; index < starCount; index++) {
+          const theta = random() * TAU;
+          const angle = theta - Math.PI / 2;
+          const ray = Math.pow(Math.max(0, Math.cos(theta * 5)), 2.7);
+          const distance = starRadius * (.27 + .73 * ray) * Math.sqrt(random());
+          points.push({
+            x: size.centerX + Math.cos(angle) * distance,
+            y: size.tree.starY + Math.sin(angle) * distance,
+            color: index % 4 === 0 ? 7 : 4, radius: .55 + random() * 1.3, glow: index % 27 === 0 ? 1 : 0, alpha: .95,
+          });
+        }
+
+        return points;
+      }
+
+      function makeGreeting(tree) {
+        const mask = document.createElement('canvas');
+        mask.width = Math.min(size.width, 780);
+        mask.height = Math.min(size.height, 300);
+        const brush = mask.getContext('2d', { willReadFrequently: true });
+        const font = 'italic 700 ';
+        const family = 'px Georgia, "Times New Roman", serif';
+        const available = Math.min(mask.width * .92, 700);
+        let fontSize = Math.min(115, mask.height * .40);
+        brush.font = font + fontSize + family;
+        fontSize *= Math.min(1, available / brush.measureText('Christmas').width);
+        brush.font = font + fontSize + family;
+        brush.textAlign = 'center';
+        brush.textBaseline = 'middle';
+        brush.fillStyle = '#fff';
+        const center = mask.height / 2;
+        const lines = [
+          { text: 'Merry', y: center - fontSize * .57 },
+          { text: 'Christmas', y: center + fontSize * .48 },
+        ];
+        for (const line of lines) {
+          const metrics = brush.measureText(line.text);
+          const offset = (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2;
+          brush.fillText(line.text, mask.width / 2 + offset, line.y);
+        }
+
+        const pixels = brush.getImageData(0, 0, mask.width, mask.height).data;
+        const candidates = [];
+        for (let y = 0; y < mask.height; y++) {
+          for (let x = 0; x < mask.width; x++) {
+            if (pixels[(y * mask.width + x) * 4 + 3] >= 175) candidates.push({ x, y });
+          }
+        }
+        if (!candidates.length) candidates.push({ x: mask.width / 2, y: mask.height / 2 });
+
+        const count = tree.length;
+        const random = randomSource(9412);
+        const targets = [];
+        const particleScale = Math.max(.65, Math.min(1.05, fontSize / 95));
+        const left = size.centerX - mask.width / 2;
+        const top = size.centerY - mask.height / 2;
+        for (let index = 0; index < count; index++) {
+          const sample = Math.floor((index + random()) * candidates.length / count);
+          const position = candidates[sample];
+          targets.push({
+            x: left + position.x + (random() - .5) * .9,
+            y: top + position.y + (random() - .5) * .9,
+            color: random() < .19 ? 3 : random() < .14 ? 7 : 4,
+            radius: (.55 + random() * 1.15) * particleScale,
+            glow: index % 47 === 0 ? 1 : 0, alpha: .73 + random() * .26,
+          });
+        }
+
+        targets.sort((a, b) => a.x - b.x || a.y - b.y);
+        const treeOrder = tree.map((_, index) => index);
+        treeOrder.sort((a, b) => tree[a].x - tree[b].x || tree[a].y - tree[b].y);
+        const greeting = [];
+        treeOrder.forEach((index, rank) => { greeting[index] = targets[rank]; });
+        return greeting;
+      }
+
+      function makeScatter(count) {
+        const random = randomSource(4122026);
+        const columns = Math.ceil(Math.sqrt(count * size.width / size.height));
+        const rows = Math.ceil(count / columns);
+        const skyColors = [7, 7, 4, 4, 3, 2, 0, 5];
+        const points = [];
+
+        for (let index = 0; index < count; index++) {
+          const bright = random() < .14;
+          const glow = bright && random() < .13;
+          points.push({
+            x: (index % columns + random()) * size.width / columns,
+            y: (Math.floor(index / columns) + random()) * size.height / rows,
+            color: skyColors[Math.floor(random() * skyColors.length)],
+            radius: glow ? 1.15 + random() * 1.55 : .48 + random() * (bright ? 1.15 : .76),
+            alpha: bright ? .65 + random() * .32 : .15 + random() * .43,
+            glow,
+          });
+        }
+
+        for (let index = points.length - 1; index > 0; index--) {
+          const swap = Math.floor(random() * (index + 1));
+          [points[index], points[swap]] = [points[swap], points[index]];
+        }
+        return points;
+      }
+
+      function makeBackdrop() {
+        const background = document.createElement('canvas');
+        background.width = canvas.width;
+        background.height = canvas.height;
+        const brush = background.getContext('2d');
+        brush.scale(size.scale, size.scale);
+        const random = randomSource(2412);
+        const { width, height } = size;
+        const starCount = Math.min(270, Math.round(width * height / 5900));
+        for (let index = 0; index < starCount; index++) {
+          const x = random() * width;
+          const y = random() * height;
+          const radius = .42 + random() * .92;
+          brush.globalAlpha = .10 + random() * .33;
+          brush.fillStyle = index % 5 === 0 ? '#baffdd' : '#ffe4af';
+          if (index % 37 === 0) {
+            starPath(brush, x, y, radius * 2.65, .24);
+            brush.fill();
+          } else {
+            brush.fillRect(x, y, radius, radius);
+          }
+        }
+        return background;
+      }
+
+      function resize() {
+        const width = card.clientWidth;
+        const height = card.clientHeight;
+        if (width < 16 || height < 16) return;
+        size = {
+          width, height, centerX: width / 2, centerY: height / 2,
+          scale: Math.min(devicePixelRatio || 1, 2, Math.sqrt(3400000 / (width * height))),
+        };
+        canvas.width = Math.ceil(size.width * size.scale);
+        canvas.height = Math.ceil(size.height * size.scale);
+        context.setTransform(size.scale, 0, 0, size.scale, 0, 0);
+
+        const tree = makeTree();
+        shapes = [makeScatter(tree.length), tree, makeGreeting(tree)];
+        backdrop = makeBackdrop();
+        settled = document.createElement('canvas');
+        settled.width = canvas.width;
+        settled.height = canvas.height;
+        settled.getContext('2d').scale(size.scale, size.scale);
+        cachedScene = null;
+        paint(performance.now());
+      }
+
+      function drawTreeLight(time, strength, starStrength) {
+        const { centerX: x, centerY: y, tree } = size;
+        const radius = tree.height * .64;
+        const aura = context.createRadialGradient(x, y + 12, 0, x, y + 12, radius);
+        aura.addColorStop(0, '#35f89925');
+        aura.addColorStop(.45, '#36df8320');
+        aura.addColorStop(1, '#36df8300');
+        context.globalAlpha = strength;
+        context.fillStyle = aura;
+        context.fillRect(x - radius, y + 12 - radius, radius * 2, radius * 2);
+
+        const pulse = motionPreference.matches ? 1 : 1 + Math.sin(time * .0035) * .07;
+        const glow = tree.starRadius * 5.7 * pulse;
+        context.globalAlpha = starStrength * .83;
+        context.drawImage(sparks[4], x - glow / 2, tree.starY - glow / 2, glow, glow);
+        context.globalAlpha = 1;
+      }
+
+      function drawParticles(brush, progress, transition) {
+        const buildingTree = transition?.to === 1;
+        const formingGreeting = transition?.to === 2;
+        const to = shapes[transition ? transition.to : current];
+        const from = transition ? shapes[transition.from] : to;
+        for (const batch of dotBatches) batch.length = 0;
+
+        for (let index = 0; index < to.length; index++) {
+          const start = from[index];
+          const end = to[index];
+          const delay = formingGreeting ? (index % 23) * .008 : 0;
+          const local = Math.max(0, Math.min(1, (progress - delay) / (1 - delay)));
+          const eased = buildingTree ? local * (2 - local) : local * local * (3 - 2 * local);
+          const arc = local > 0 && local < 1 ? Math.sin(Math.PI * local) : 0;
+          const curl = formingGreeting ? Math.sin(index * 2.4) * size.height * .155 : 0;
+          const sway = arc ? (formingGreeting ? Math.cos(index) * curl : Math.sin(index) * 13) : 0;
+          const x = start.x + (end.x - start.x) * eased + arc * sway;
+          const y = start.y + (end.y - start.y) * eased + arc * curl;
+          const radius = start.radius + (end.radius - start.radius) * eased;
+          const brightness = start.alpha + (end.alpha - start.alpha) * eased;
+          const arriving = buildingTree ? arc * .27 : 0;
+          const alpha = Math.min(1, brightness + arriving);
+          const color = eased > .48 ? end.color : start.color;
+          const alphaBucket = Math.round(alpha * alphaSteps);
+          if (alphaBucket === 0) continue;
+          const batch = dotBatches[color * alphaSteps + alphaBucket - 1];
+          batch.push(x - radius / 2, y - radius / 2, radius);
+          const glow = buildingTree
+            ? (start.glow ? 1 - eased : 0) + (end.glow ? eased : 0)
+            : (eased > .48 ? end.glow : start.glow);
+          const trail = arriving > .21 && index % 101 === 0 ? arriving : 0;
+          if (glow || trail) {
+            const flare = Math.min(24, radius * 9);
+            brush.globalAlpha = alpha * Math.max(glow, trail) * .81;
+            brush.drawImage(sparks[color], x - flare / 2, y - flare / 2, flare, flare);
+          }
+        }
+
+        // Batch the tiny points by paint so dense frames need fewer canvas fills.
+        for (let index = 0; index < dotBatches.length; index++) {
+          const batch = dotBatches[index];
+          if (!batch.length) continue;
+          brush.globalAlpha = (index % alphaSteps + 1) / alphaSteps;
+          brush.fillStyle = colors[Math.floor(index / alphaSteps)];
+          brush.beginPath();
+          for (let offset = 0; offset < batch.length; offset += 3) {
+            brush.rect(batch[offset], batch[offset + 1], batch[offset + 2], batch[offset + 2]);
+          }
+          brush.fill();
+        }
+        brush.globalAlpha = 1;
+      }
+
+      function drawSettledShape(time) {
+        if (cachedScene !== current) {
+          const brush = settled.getContext('2d');
+          brush.clearRect(0, 0, size.width, size.height);
+          drawParticles(brush, 1, null);
+          cachedScene = current;
+        }
+        context.drawImage(settled, 0, 0, size.width, size.height);
+        if (motionPreference.matches) return;
+
+        const particles = shapes[current];
+        const count = [68, 38, 24][current];
+        for (let index = 0; index < count; index++) {
+          const point = particles[Math.floor((particles.length - 1) * ((index * .61803399 + .037) % 1))];
+          const flicker = Math.max(0, Math.cos(time * .0029 + index * 2.39)) ** 4;
+          if (flicker < .21) continue;
+          const diameter = (current === 1 ? 17 : 13) * point.radius;
+          context.globalAlpha = flicker * .68;
+          context.drawImage(sparks[point.color], point.x - diameter / 2, point.y - diameter / 2, diameter, diameter);
+        }
+        context.globalAlpha = 1;
+      }
+
+      function drawSnow(time) {
+        if (motionPreference.matches) return;
+        const { width, height } = size;
+        const count = width > 550 ? 27 : 17;
+        for (let index = 0; index < count; index++) {
+          const x = width * ((index * .61803399) % 1) + Math.sin(time * .00054 + index) * 13;
+          const y = (index * 47.17 + time * (.013 + index % 6 * .004)) % height;
+          const radius = index % 9 === 0 ? 1.9 : .65 + index % 4 * .2;
+          context.globalAlpha = index % 9 === 0 ? .47 : .18 + index % 3 * .10;
+          context.fillStyle = '#f6eed4';
+          context.beginPath();
+          context.arc(x, y, radius, 0, TAU);
+          context.fill();
+        }
+        context.globalAlpha = 1;
+      }
+
+      function updateControls() {
+        const scene = scenes[current];
+        message.textContent = scene.message;
+        button.setAttribute('aria-label', scene.label);
+        fallback.textContent = scene.fallback;
+      }
+
+      function finishAnimation() {
+        current = animation.to;
+        animation = null;
+        button.removeAttribute('aria-disabled');
+        updateControls();
+      }
+
+      function paint(time) {
+        if (!size) return;
+        const progress = animation ? Math.min(1, Math.max(0, (time - animation.start) / animation.duration)) : 1;
+        if (animation && progress === 1) finishAnimation();
+        context.clearRect(0, 0, size.width, size.height);
+        context.drawImage(backdrop, 0, 0, size.width, size.height);
+        if (animation?.to === 1) {
+          const light = progress ** 2;
+          drawTreeLight(time, light, light);
+        }
+        if (animation?.from === 1) drawTreeLight(time, 1 - progress, Math.max(0, 1 - progress * 1.8));
+        if (!animation && current === 1) drawTreeLight(time, 1, 1);
+        if (animation) drawParticles(context, progress, animation);
+        else drawSettledShape(time);
+        drawSnow(time);
+      }
+
+      function tick(time) {
+        frame = 0;
+        paint(time);
+        if (!motionPreference.matches && !document.hidden) frame = requestAnimationFrame(tick);
+      }
+
+      function syncPlayback() {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        if (motionPreference.matches && animation) finishAnimation();
+        if (!document.hidden) tick(performance.now());
+      }
+
+      function advance() {
+        if (animation) return;
+        const next = (current + 1) % scenes.length;
+        if (!context || motionPreference.matches) {
+          current = next;
+          updateControls();
+          if (context) paint(performance.now());
+          return;
+        }
+
+        animation = { from: current, to: next, start: performance.now(), duration: [1050, 4500, 2400][next] };
+        message.textContent = ['The stars are scattering.', 'The stars are forming a tree.', 'The greeting is taking shape.'][next];
+        button.setAttribute('aria-disabled', 'true');
+      }
+
+      button.addEventListener('click', advance);
+
+      if (context) {
+        resize();
+        const boundsObserver = new ResizeObserver(resize);
+        boundsObserver.observe(card);
+        document.addEventListener('visibilitychange', syncPlayback);
+        motionPreference.addEventListener('change', syncPlayback);
+        syncPlayback();
+      } else {
+        card.setAttribute('data-fallback', '');
+      }
+    })();
+  </script>
+</body>
+</html>
